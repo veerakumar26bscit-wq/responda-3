@@ -1,18 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/witness_step.dart';
 import '../theme/app_theme.dart';
-
-class WitnessStep {
-  const WitnessStep({
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-
-  final String title;
-  final String description;
-  final IconData icon;
-}
 
 class WitnessGuideScreen extends StatefulWidget {
   const WitnessGuideScreen({super.key});
