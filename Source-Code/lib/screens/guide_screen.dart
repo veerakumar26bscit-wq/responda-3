@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'emergency_contacts_screen.dart';
 import 'witness_guide_screen.dart';
 
 class LegalModule {
@@ -123,6 +124,27 @@ class GuideScreen extends StatelessWidget {
               trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const WitnessGuideScreen()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            color: AppTheme.brandRed,
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              leading: const Icon(Icons.phone_in_talk_rounded, color: Colors.white),
+              title: const Text(
+                'Emergency Contacts (Call)',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+              ),
+              subtitle: const Text(
+                'Quick click-to-call numbers: 112, 108, 100, 1073 & more',
+                style: TextStyle(color: Colors.white70),
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const EmergencyContactsScreen()),
               ),
             ),
           ),

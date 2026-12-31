@@ -12,51 +12,186 @@ class QuizScreen extends StatefulWidget {
 class _QuizScreenState extends State<QuizScreen> {
   static const _questions = <_QuizQuestion>[
     _QuizQuestion(
-      question: 'What is the very first priority immediately after a road accident?',
+      question: 'Under Section 134A of the Motor Vehicles (Amendment) Act, 2019, what protection does a Good Samaritan receive?',
       options: [
-        'Check for injuries and move to a safe location',
-        'Argue about who caused the accident',
-        'Leave the scene quickly',
+        'Protection from civil and criminal liability when helping in good faith',
+        'Automatic financial reward for every rescue',
+        'Exemption from all traffic rules permanently',
       ],
       correctIndex: 0,
-      explanation: 'Personal safety and medical help always come before property or liability discussions.',
+      explanation: 'A Good Samaritan who voluntarily helps an accident victim in good faith is legally protected from liability and unnecessary detention.',
     ),
     _QuizQuestion(
-      question: 'Which details should you document at the accident scene?',
+      question: 'What is the very first priority immediately after a road accident?',
       options: [
-        'Only the other driver’s first name',
-        'Photos, time, location, vehicle details, and witness contacts',
-        'Nothing if the damage looks minor',
+        'Argue about who caused the accident',
+        'Check for injuries and ensure safety first',
+        'Leave the scene before police arrive',
       ],
       correctIndex: 1,
-      explanation: 'Thorough, objective documentation helps support insurance claims and official reports.',
+      explanation: 'Ensuring safety and arranging emergency medical help (112 / 108) always come first.',
+    ),
+    _QuizQuestion(
+      question: 'Within how many hours must a driver report an accident causing injury to the nearest police station?',
+      options: [
+        '7 days',
+        '72 hours',
+        '24 hours',
+      ],
+      correctIndex: 2,
+      explanation: 'Section 134 of the Motor Vehicles Act, 1988 requires reporting the accident to the nearest police station within 24 hours.',
+    ),
+    _QuizQuestion(
+      question: 'Which tribunal handles compensation claims from victims of motor vehicle accidents in India?',
+      options: [
+        'Motor Accidents Claims Tribunal (MACT)',
+        'Small Causes Rent Tribunal',
+        'Regional Passport Office',
+      ],
+      correctIndex: 0,
+      explanation: 'Sections 165 and 166 of the Motor Vehicles Act, 1988 empower the MACT to adjudicate accident compensation claims.',
+    ),
+    _QuizQuestion(
+      question: 'Which law covers fixed compensation for victims of hit-and-run accidents where the vehicle is unidentified?',
+      options: [
+        'Section 161 of the Motor Vehicles Act, 1988',
+        'Companies Act, 2013',
+        'Right to Information Act, 2005',
+      ],
+      correctIndex: 0,
+      explanation: 'Section 161 and the 2022 Hit and Run Compensation Scheme provide relief for grievous hurt or death in hit-and-run cases.',
     ),
   ];
 
   int _current = 0;
+  int _score = 0;
   int? _selected;
+  bool _finished = false;
+
+  void _selectOption(int index) {
+    if (_selected != null) return;
+    setState(() {
+      _selected = index;
+      if (index == _questions[_current].correctIndex) {
+        _score++;
+      }
+    });
+  }
+
+  void _nextQuestion() {
+    setState(() {
+      if (_current == _questions.length - 1) {
+        _finished = true;
+      } else {
+        _current++;
+        _selected = null;
+      }
+    });
+  }
+
+  void _restart() {
+    setState(() {
+      _current = 0;
+      _score = 0;
+      _selected = null;
+      _finished = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+
+    if (_finished) {
+      final percent = ((_score / _questions.length) * 100).round();
+      final passed = percent >= 60;
+
+      return SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      passed ? Icons.emoji_events_rounded : Icons.menu_book_rounded,
+                      size: 64,
+                      color: passed ? AppTheme.brandBlue : AppTheme.brandRed,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      passed ? 'Great Awareness!' : 'Keep Learning!',
+                      style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'You scored $_score out of ${_questions.length} ($percent%)',
+                      style: theme.textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.brandBlue,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: _restart,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Retake Quiz'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final q = _questions[_current];
+    final progress = (_current + 1) / _questions.length;
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
         children: [
-          Text(
-            'Quiz',
-            style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Quiz',
+                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Chip(
+                label: Text('Score: $_score'),
+                avatar: const Icon(Icons.star_outline, size: 18, color: AppTheme.brandBlue),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
           Text(
-            'Test your accident response knowledge',
+            'Interactive legal awareness check',
             style: theme.textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              color: AppTheme.brandBlue,
+              backgroundColor: colors.primaryContainer.withValues(alpha: 0.4),
+            ),
+          ),
+          const SizedBox(height: 18),
           Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -81,16 +216,20 @@ class _QuizScreenState extends State<QuizScreen> {
                     final isSelected = _selected == i;
                     final isCorrect = i == q.correctIndex;
                     Color? borderColor;
+                    Color? fillColor;
                     if (_selected != null && isCorrect) {
                       borderColor = Colors.green;
+                      fillColor = Colors.green.withValues(alpha: 0.08);
                     } else if (isSelected && !isCorrect) {
                       borderColor = AppTheme.brandRed;
+                      fillColor = AppTheme.brandRed.withValues(alpha: 0.08);
                     }
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           alignment: Alignment.centerLeft,
+                          backgroundColor: fillColor,
                           padding: const EdgeInsets.all(14),
                           side: BorderSide(
                             color: borderColor ?? colors.outlineVariant,
@@ -98,7 +237,7 @@ class _QuizScreenState extends State<QuizScreen> {
                           ),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
-                        onPressed: () => setState(() => _selected = i),
+                        onPressed: () => _selectOption(i),
                         child: Text(q.options[i]),
                       ),
                     );
@@ -106,6 +245,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   if (_selected != null) ...[
                     const SizedBox(height: 8),
                     Container(
+                      width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: colors.primaryContainer.withValues(alpha: 0.4),
@@ -117,11 +257,12 @@ class _QuizScreenState extends State<QuizScreen> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: FilledButton(
-                        onPressed: () => setState(() {
-                          _selected = null;
-                          _current = (_current + 1) % _questions.length;
-                        }),
-                        child: Text(_current == _questions.length - 1 ? 'Restart Quiz' : 'Next Question'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppTheme.brandBlue,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: _nextQuestion,
+                        child: Text(_current == _questions.length - 1 ? 'View Results' : 'Next Question'),
                       ),
                     ),
                   ],
