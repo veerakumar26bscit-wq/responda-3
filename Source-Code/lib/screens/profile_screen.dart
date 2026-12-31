@@ -8,6 +8,39 @@ import 'splash_screen.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  Future<void> _editName(BuildContext context, String currentName) async {
+    final controller = TextEditingController(text: currentName);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Name'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Your Name',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (updated != null && updated.trim().isNotEmpty) {
+      await ProgressService.instance.setUserName(updated);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -50,16 +83,21 @@ class ProfileScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Responda Learner',
+                              ProgressService.instance.userName,
                               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Offline legal awareness profile',
+                              isTamil ? 'சட்ட விழிப்புணர்வு சுயவிவரம்' : 'Offline legal awareness profile',
                               style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                             ),
                           ],
                         ),
+                      ),
+                      IconButton(
+                        tooltip: 'Edit name',
+                        onPressed: () => _editName(context, ProgressService.instance.userName),
+                        icon: const Icon(Icons.edit_outlined, color: AppTheme.brandBlue),
                       ),
                     ],
                   ),
