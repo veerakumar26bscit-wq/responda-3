@@ -19,6 +19,8 @@ class ProfileScreen extends StatelessWidget {
         listenable: ProgressService.instance,
         builder: (context, _) {
           final completed = ProgressService.instance.completedTopics;
+          final bookmarks = ProgressService.instance.bookmarkedTopics;
+          final isTamil = ProgressService.instance.isTamil;
           final progress = totalModules == 0 ? 0.0 : completed.length / totalModules;
           final lastScore = ProgressService.instance.lastQuizScore;
           final lastTotal = ProgressService.instance.lastQuizTotal;
@@ -116,6 +118,44 @@ class ProfileScreen extends StatelessWidget {
                               .toList(),
                         ),
                     ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isTamil ? 'மொழி (Language)' : 'Language',
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<String>(
+                          segments: const [
+                            ButtonSegment<String>(value: 'en', label: Text('English')),
+                            ButtonSegment<String>(value: 'ta', label: Text('தமிழ்')),
+                          ],
+                          selected: {ProgressService.instance.language},
+                          onSelectionChanged: (sel) => ProgressService.instance.setLanguage(sel.first),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.bookmark_outlined, color: AppTheme.brandRed),
+                  title: Text(isTamil ? 'சேமித்த வழிகாட்டிகள்' : 'Bookmarked Guides'),
+                  trailing: Text(
+                    '${bookmarks.length}',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
               ),
