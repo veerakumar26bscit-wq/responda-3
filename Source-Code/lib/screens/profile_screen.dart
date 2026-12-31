@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
+import 'guide_screen.dart';
 import 'splash_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -10,86 +12,146 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final totalModules = GuideScreen.modules.length;
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-        children: [
-          Text(
-            'Profile',
-            style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Your learning summary & app info',
-            style: theme.textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
-          ),
-          const SizedBox(height: 20),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  const RespondaLogo(size: 56),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Responda Learner',
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+      child: ListenableBuilder(
+        listenable: ProgressService.instance,
+        builder: (context, _) {
+          final completed = ProgressService.instance.completedTopics;
+          final progress = totalModules == 0 ? 0.0 : completed.length / totalModules;
+          final lastScore = ProgressService.instance.lastQuizScore;
+          final lastTotal = ProgressService.instance.lastQuizTotal;
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+            children: [
+              Text(
+                'Profile',
+                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Your learning progress & quiz summary',
+                style: theme.textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
+              ),
+              const SizedBox(height: 20),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    children: [
+                      const RespondaLogo(size: 56),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Responda Learner',
+                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Offline legal awareness profile',
+                              style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Learning Progress',
+                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          Text(
+                            '${completed.length} / $totalModules Topics',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.brandBlue,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 8,
+                          color: AppTheme.brandBlue,
+                          backgroundColor: colors.primaryContainer.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      if (completed.isEmpty)
                         Text(
-                          'Offline legal awareness profile',
+                          'Open Guides and tap "Mark as Completed" to track your progress.',
+                          style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        )
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: completed
+                              .map(
+                                (topic) => Chip(
+                                  avatar: const Icon(Icons.check_circle, size: 16, color: Colors.green),
+                                  label: Text(topic, style: const TextStyle(fontSize: 12)),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.quiz_outlined, color: AppTheme.brandRed),
+                  title: const Text('Latest Quiz Score'),
+                  trailing: Text(
+                    lastScore != null && lastTotal != null ? '$lastScore / $lastTotal' : 'Not taken',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.info_outline, color: AppTheme.brandBlue),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Educational reference only. Responda does not provide formal legal advice.',
                           style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: Icon(Icons.menu_book_outlined, color: AppTheme.brandBlue),
-                  title: Text('Guides Reviewed'),
-                  trailing: Text('0 / 4', style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
-                Divider(height: 1),
-                ListTile(
-                  leading: Icon(Icons.quiz_outlined, color: AppTheme.brandRed),
-                  title: Text('Quizzes Completed'),
-                  trailing: Text('0', style: TextStyle(fontWeight: FontWeight.w700)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.info_outline, color: AppTheme.brandBlue),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Educational reference only. Responda does not provide formal legal advice.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                    ),
-                  ),
-                ],
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

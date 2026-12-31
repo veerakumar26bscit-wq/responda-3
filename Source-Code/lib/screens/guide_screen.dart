@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
 import 'emergency_contacts_screen.dart';
 import 'witness_guide_screen.dart';
@@ -232,6 +233,21 @@ class GuideScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(height: 10),
+                    ListenableBuilder(
+                      listenable: ProgressService.instance,
+                      builder: (context, _) {
+                        final isDone = ProgressService.instance.completedTopics.contains(module.title);
+                        return Align(
+                          alignment: Alignment.centerRight,
+                          child: FilledButton.tonalIcon(
+                            onPressed: () => ProgressService.instance.toggleTopic(module.title),
+                            icon: Icon(isDone ? Icons.check_circle : Icons.radio_button_unchecked),
+                            label: Text(isDone ? 'Completed' : 'Mark as Completed'),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

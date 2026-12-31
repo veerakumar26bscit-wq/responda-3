@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
 
 class QuizScreen extends StatefulWidget {
@@ -67,11 +68,13 @@ class _QuizScreenState extends State<QuizScreen> {
   int _score = 0;
   int? _selected;
   bool _finished = false;
+  final List<int?> _answers = List<int?>.filled(_questions.length, null);
 
   void _selectOption(int index) {
     if (_selected != null) return;
     setState(() {
       _selected = index;
+      _answers[_current] = index;
       if (index == _questions[_current].correctIndex) {
         _score++;
       }
@@ -79,14 +82,15 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _nextQuestion() {
-    setState(() {
-      if (_current == _questions.length - 1) {
-        _finished = true;
-      } else {
+    if (_current == _questions.length - 1) {
+      ProgressService.instance.recordQuizResult(_score, _questions.length);
+      setState(() => _finished = true);
+    } else {
+      setState(() {
         _current++;
         _selected = null;
-      }
-    });
+      });
+    }
   }
 
   void _restart() {
@@ -95,6 +99,9 @@ class _QuizScreenState extends State<QuizScreen> {
       _score = 0;
       _selected = null;
       _finished = false;
+      for (var i = 0; i < _answers.length; i++) {
+        _answers[i] = null;
+      }
     });
   }
 
@@ -108,31 +115,33 @@ class _QuizScreenState extends State<QuizScreen> {
       final passed = percent >= 60;
 
       return SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Card(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+          children: [
+            Card(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       passed ? Icons.emoji_events_rounded : Icons.menu_book_rounded,
-                      size: 64,
+                      size: 60,
                       color: passed ? AppTheme.brandBlue : AppTheme.brandRed,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                     Text(
                       passed ? 'Great Awareness!' : 'Keep Learning!',
                       style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Text(
-                      'You scored $_score out of ${_questions.length} ($percent%)',
-                      style: theme.textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
+                      'Score: $_score / ${_questions.length} ($percent%)',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.brandBlue,
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppTheme.brandBlue,
@@ -146,7 +155,80 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
               ),
             ),
-          ),
+            const SizedBox(height: 20),
+            Text(
+              'Answer Review & Explanations',
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 10),
+            ...List.generate(_questions.length, (i) {
+              final q = _questions[i];
+              final userIdx = _answers[i];
+              final isCorrect = userIdx == q.correctIndex;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: BorderSide(
+                      color: isCorrect ? Colors.green : AppTheme.brandRed,
+                      width: 1.2,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              isCorrect ? Icons.check_circle : Icons.cancel,
+                              color: isCorrect ? Colors.green : AppTheme.brandRed,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Q${i + 1}. ${q.question}',
+                                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        if (userIdx != null && !isCorrect) ...[
+                          Text(
+                            'Your answer: ${q.options[userIdx]}',
+                            style: theme.textTheme.bodySmall?.copyWith(color: AppTheme.brandRed),
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+                        Text(
+                          'Correct answer: ${q.options[q.correctIndex]}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.green.shade700,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer.withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(q.explanation, style: theme.textTheme.bodySmall),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ],
         ),
       );
     }
