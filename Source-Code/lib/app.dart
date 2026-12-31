@@ -4,10 +4,13 @@ import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 class RespondaApp extends StatefulWidget {
-  const RespondaApp({super.key});
+  const RespondaApp({super.key, this.showSplash = true});
+
+  final bool showSplash;
 
   @override
   State<RespondaApp> createState() => _RespondaAppState();
@@ -16,6 +19,13 @@ class RespondaApp extends StatefulWidget {
 class _RespondaAppState extends State<RespondaApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
+  late bool _showSplash;
+
+  @override
+  void initState() {
+    super.initState();
+    _showSplash = widget.showSplash;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +42,11 @@ class _RespondaAppState extends State<RespondaApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: Scaffold(
+      home: _showSplash
+          ? SplashScreen(
+              onFinished: () => setState(() => _showSplash = false),
+            )
+          : Scaffold(
         body: IndexedStack(index: _selectedIndex, children: destinations),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
