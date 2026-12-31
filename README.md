@@ -1,167 +1,197 @@
-# <App Name>
+# Responda
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
-
----
-
-## Description
-
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+**App Name:** Responda  
+**Package / App ID:** `com.responda.legalawarness`  
+**Platform:** Flutter (Android)
 
 ---
 
-## Outcome
+## Problem Statement
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
+Legal information about road accident response in India is often presented in dense, formal statutory language. In high-stress moments, witnesses, drivers, and victims struggle to quickly understand their immediate duties, legal protections (such as Good Samaritan rights), insurance claims, and official reporting requirements.
 
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
+## Solution
 
----
-
-## Technology Used
-
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+**Responda** delivers concise, plain-language legal awareness and topic-specific accident response references in a clean, offline-first mobile app. Users can read official Indian accident-related laws, follow a step-by-step witness checklist, dial emergency helplines directly, test their knowledge with an interactive quiz, and track their learning progress locally.
 
 ---
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Modern Splash Screen & Branding** — Animated launch screen featuring the custom `RespondaLogo`.
+- **Responsive Home Dashboard** — Red, white, and blue Material 3 theme with adaptive 2/4-column quick topic cards.
+- **Bottom Navigation** — Instant access to **Home**, **Guides**, **Quiz**, and **Profile**.
+- **Indian Legal Awareness Modules** — Expandable cards with concise summaries, key points, and official citations:
+  - Good Samaritan Protection (*MV Amendment Act, 2019 — Section 134A*)
+  - Duty to Stop & Report (*MV Act, 1988 — Section 134*)
+  - Third-Party Insurance & MACT Claims (*MV Act, 1988 — Sections 146, 165 & 166*)
+  - Hit-and-Run Compensation (*MV Act, 1988 — Section 161 & 2022 Scheme*)
+  - Rash or Negligent Driving (*Bharatiya Nyaya Sanhita, 2023 — Sections 281, 125 & 106*)
+- **Step-by-Step Witness Response Guide** — Interactive 6-step checklist with progress tracking and reset.
+- **Emergency Contacts (Click-to-Call)** — Quick dialer access for `112` (National Emergency), `108` (Ambulance), `100` (Police), `1073` (Road Accident Helpline), `101` (Fire & Rescue), and `1091` (Women Helpline) via Android `Intent.ACTION_DIAL`, with clipboard fallback.
+- **Interactive Legal Awareness Quiz** — 5 multiple-choice questions with live scoring, progress bar, answer review, correct answers, and explanations.
+- **Learning Progress Tracker & Bookmarks** — Mark legal guides as completed, bookmark important guides, and filter by **All / Bookmarked**.
+- **Bilingual Support (English & தமிழ்)** — Toggle between English and Tamil from the Profile screen.
+- **Editable User Profile** — Update and validate display name with loading indicator and error handling.
+- **Light, Dark & Auto Modes** — System-aware and manually selectable appearance settings.
+- **Offline-First SQLite Storage** — All guides and emergency numbers are bundled offline; profile settings, bookmarks, completed topics, and quiz scores are persisted locally using SQLite (`sqflite`).
+- **Legal Disclaimer & Official Sources** — Clear disclaimer citing `indiacode.nic.in` and `morth.nic.in`.
 
 ---
 
-## Screenshots
+## End Users
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
+- **Bystanders / Witnesses** who want to help accident victims safely while knowing their Good Samaritan rights.
+- **Drivers & Commuters** seeking quick awareness of legal reporting duties and insurance claim steps.
+- **Students & General Citizens** learning Indian road safety and accident response laws.
+- **Volunteers & First Responders** who benefit from an offline-ready quick-reference checklist.
 
 ---
 
-## Latest Release & APK
+## Technology Stack
 
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+| Layer | Technology |
+| :--- | :--- |
+| Framework | Flutter (Dart SDK `^3.14.3`) |
+| UI Library | Material 3 (`material_ui: ^1.14.0`) |
+| Local Database | SQLite (`sqflite: ^2.4.1`, `path: ^1.9.1`) |
+| State Management | `ChangeNotifier` + `ListenableBuilder` (`ProgressService`) |
+| Android Integration | Kotlin `MethodChannel` (`com.responda.legalawarness/dialer` → `ACTION_DIAL`) |
+| Testing | `flutter_test` & `flutter analyze` |
+
+---
+
+## Technical Flow
+
+```mermaid
+flowchart TD
+    A["App Start (main.dart)"] --> B["WidgetsFlutterBinding & ProgressService.load()"]
+    B --> C["LocalDb (SQLite: responda.db)"]
+    C --> D["RespondaApp (ThemeMode + ListenableBuilder)"]
+    D --> E["SplashScreen (RespondaLogo)"]
+    E --> F["Main Navigation Shell"]
+    F --> G["Home Dashboard (dashboard_screen.dart)"]
+    F --> H["Legal Guides (guide_screen.dart)"]
+    F --> I["Quiz (quiz_screen.dart)"]
+    F --> J["Profile (profile_screen.dart)"]
+    H --> K["Witness Guide (witness_guide_screen.dart)"]
+    H --> L["Emergency Contacts (emergency_contacts_screen.dart)"]
+    L --> M["Android MethodChannel (ACTION_DIAL)"]
+    H --> C
+    I --> C
+    J --> C
+```
 
 ---
 
 ## Project Structure
 
 ```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+Source-Code/lib/
+├── main.dart                         # Entry point & SQLite initialization
+├── app.dart                          # MaterialApp, theme mode & bottom navigation
+├── theme/
+│   └── app_theme.dart                # Red, white & blue Material 3 light/dark themes
+├── models/
+│   └── legal_module.dart             # LegalModule data model
+├── services/
+│   ├── local_db.dart                 # SQLite database helper (responda.db)
+│   └── progress_service.dart         # ChangeNotifier state & persistence
+├── widgets/
+│   └── responda_logo.dart            # Reusable RespondaLogo widget
+└── screens/
+    ├── splash_screen.dart            # Animated splash screen
+    ├── dashboard_screen.dart         # Responsive home dashboard
+    ├── guide_screen.dart             # Legal modules, bookmarks & Tamil/English labels
+    ├── witness_guide_screen.dart     # Step-by-step witness checklist
+    ├── emergency_contacts_screen.dart# Click-to-call Indian emergency numbers
+    ├── quiz_screen.dart              # Interactive MCQ quiz & answer review
+    └── profile_screen.dart           # Editable name, theme, language & progress tracker
 ```
 
 ---
 
-## Getting Started (How to Run)
+## Repository Folder Structure
 
-### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
-
-### Run Locally
-```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
-cd Source-Code
-flutter pub get
-
-# 3. Run the app
-flutter run
+```text
+.
+├── README.md                         # Project documentation
+├── Source-Code/                      # Flutter application source code
+│   ├── android/                      # Android native config & MethodChannel dialer
+│   ├── lib/                          # Dart source (screens, models, services, widgets)
+│   ├── test/                         # Widget tests
+│   └── pubspec.yaml                  # Flutter dependencies
+├── apk/                              # Generated Android APK builds
+├── assets/                           # App icons & screenshots
+└── setup/                            # Environment setup scripts & agent wiring
 ```
 
-### Build Release APK
-```bash
+---
+
+## Installation Steps
+
+1. **Prerequisites**
+   - Flutter SDK (with Dart `^3.14.3`)
+   - Android Studio / Android SDK (for Android emulator or device builds)
+   - Git
+
+2. **Clone the Repository**
+   ```powershell
+   git clone https://github.com/veerakumar26bscit-wq/responda-3.git
+   cd responda-3/Source-Code
+   ```
+
+3. **Install Dependencies**
+   ```powershell
+   flutter pub get
+   ```
+
+4. **Verify & Run**
+   ```powershell
+   flutter analyze
+   flutter test
+   flutter run
+   ```
+
+---
+
+## APK Build Instructions
+
+Build a release APK from the `Source-Code/` directory:
+
+```powershell
 cd Source-Code
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
+
+The compiled APK will be generated at:
+
+```text
+Source-Code/build/app/outputs/flutter-apk/app-release.apk
+```
+
+For a smaller split APK per ABI (optional):
+
+```powershell
+flutter build apk --split-per-abi --release
+```
 
 ---
 
-## Testing & Verification
+## Developer Details
 
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
+- **Project:** Responda (`com.responda.legalawarness`)
+- **Repository:** `https://github.com/veerakumar26bscit-wq/responda-3`
+- **Maintainer:** `veerakumar26bscit-wq`
+- **License / Usage:** Educational & Legal Awareness Project
 
 ---
 
-## Limitations & Future Scope
+## Legal Disclaimer & Official Sources
 
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
+Responda is provided for **general legal awareness only** and does not constitute formal legal advice. Consult a qualified advocate for case-specific guidance.
 
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+- Motor Vehicles Act, 1988 & Motor Vehicles (Amendment) Act, 2019 — `indiacode.nic.in`
+- MoRTH Good Samaritan Rules, 2020 — `morth.nic.in`
+- Compensation of Victims of Hit and Run Motor Accidents Scheme, 2022 — `morth.nic.in`
+- Bharatiya Nyaya Sanhita (BNS), 2023 — `indiacode.nic.in`

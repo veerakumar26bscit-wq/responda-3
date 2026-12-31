@@ -1,27 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/legal_module.dart';
 import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
 import 'emergency_contacts_screen.dart';
 import 'witness_guide_screen.dart';
-
-class LegalModule {
-  const LegalModule({
-    required this.title,
-    required this.summary,
-    required this.keyPoints,
-    required this.officialReference,
-    required this.icon,
-    required this.accent,
-  });
-
-  final String title;
-  final String summary;
-  final List<String> keyPoints;
-  final String officialReference;
-  final IconData icon;
-  final Color accent;
-}
 
 class GuideScreen extends StatefulWidget {
   const GuideScreen({super.key});
@@ -125,6 +108,17 @@ class _GuideScreenState extends State<GuideScreen> {
                     ? 'இந்திய விபத்து தொடர்பான சட்டங்கள் & அதிகாரப்பூர்வ குறிப்புகள்'
                     : 'Indian accident-related laws & official references',
                 style: theme.textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Chip(
+                  avatar: const Icon(Icons.offline_pin, size: 18, color: Colors.green),
+                  label: Text(
+                    isTamil ? 'இணையம் இன்றி செயல்படும் (Offline)' : 'Available Offline — No internet needed',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
               Card(

@@ -1,22 +1,18 @@
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'local_db.dart';
 
 class ProgressService extends ChangeNotifier {
   ProgressService._();
 
   static final ProgressService instance = ProgressService._();
 
-  static const _completedTopicsKey = 'responda_completed_topics';
-  static const _bookmarkedTopicsKey = 'responda_bookmarked_topics';
-  static const _languageKey = 'responda_language';
-  static const _userNameKey = 'responda_user_name';
-  static const _lastQuizScoreKey = 'responda_last_quiz_score';
-  static const _lastQuizTotalKey = 'responda_last_quiz_total';
-
   final Set<String> _completedTopics = {};
   final Set<String> _bookmarkedTopics = {};
   String _language = 'en';
   String _userName = 'Responda Learner';
+  ThemeMode _themeMode = ThemeMode.system;
   int? _lastQuizScore;
   int? _lastQuizTotal;
 
@@ -25,43 +21,68 @@ class ProgressService extends ChangeNotifier {
   String get language => _language;
   bool get isTamil => _language == 'ta';
   String get userName => _userName;
+  ThemeMode get themeMode => _themeMode;
   int? get lastQuizScore => _lastQuizScore;
   int? get lastQuizTotal => _lastQuizTotal;
 
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getStringList(_completedTopicsKey) ?? [];
-    final savedBookmarks = prefs.getStringList(_bookmarkedTopicsKey) ?? [];
-    _completedTopics
-      ..clear()
-      ..addAll(saved);
-    _bookmarkedTopics
-      ..clear()
-      ..addAll(savedBookmarks);
-    _language = prefs.getString(_languageKey) ?? 'en';
-    _userName = prefs.getString(_userNameKey) ?? 'Responda Learner';
-    _lastQuizScore = prefs.getInt(_lastQuizScoreKey);
-    _lastQuizTotal = prefs.getInt(_lastQuizTotalKey);
-    notifyListeners();
+    try {
+      final profile = await LocalDb.instance.loadProfile();
+      _language = profile['language'] ?? 'en';
+      _userName = profile['user_name'] ?? 'Responda Learner';
+      final savedTheme = profile['theme_mode'] ?? 'system';
+      _themeMode = switch (savedTheme) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      };
+
+      final bookmarks = await LocalDb.instance.loadBookmarks();
+      _bookmarkedTopics
+        ..clear()
+        ..addAll(bookmarks);
+
+      final completed = await LocalDb.instance.loadCompletedTopics();
+      _completedTopics
+        ..clear()
+        ..addAll(completed);
+
+      final latestQuiz = await LocalDb.instance.loadLatestQuizResult();
+      if (latestQuiz != null) {
+        _lastQuizScore = latestQuiz['score'];
+        _lastQuizTotal = latestQuiz['total'];
+      }
+      notifyListeners();
+    } catch (_) {
+      // Gracefully fall back to in-memory state when SQLite is unavailable
+      // (e.g. headless widget test environment).
+    }
   }
 
   Future<void> toggleBookmark(String title) async {
-    if (_bookmarkedTopics.contains(title)) {
-      _bookmarkedTopics.remove(title);
-    } else {
+    final added = !_bookmarkedTopics.contains(title);
+    if (added) {
       _bookmarkedTopics.add(title);
+    } else {
+      _bookmarkedTopics.remove(title);
     }
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_bookmarkedTopicsKey, _bookmarkedTopics.toList());
+    try {
+      if (added) {
+        await LocalDb.instance.addBookmark(title);
+      } else {
+        await LocalDb.instance.removeBookmark(title);
+      }
+    } catch (_) {}
   }
 
   Future<void> setLanguage(String code) async {
     if (_language == code) return;
     _language = code;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_languageKey, code);
+    try {
+      await LocalDb.instance.setProfileValue('language', code);
+    } catch (_) {}
   }
 
   Future<void> setUserName(String name) async {
@@ -69,27 +90,43 @@ class ProgressService extends ChangeNotifier {
     if (trimmed.isEmpty || trimmed == _userName) return;
     _userName = trimmed;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_userNameKey, trimmed);
+    try {
+      await LocalDb.instance.setProfileValue('user_name', trimmed);
+    } catch (_) {}
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+    try {
+      await LocalDb.instance.setProfileValue('theme_mode', mode.name);
+    } catch (_) {}
   }
 
   Future<void> toggleTopic(String title) async {
-    if (_completedTopics.contains(title)) {
-      _completedTopics.remove(title);
-    } else {
+    final added = !_completedTopics.contains(title);
+    if (added) {
       _completedTopics.add(title);
+    } else {
+      _completedTopics.remove(title);
     }
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_completedTopicsKey, _completedTopics.toList());
+    try {
+      if (added) {
+        await LocalDb.instance.addCompletedTopic(title);
+      } else {
+        await LocalDb.instance.removeCompletedTopic(title);
+      }
+    } catch (_) {}
   }
 
   Future<void> recordQuizResult(int score, int total) async {
     _lastQuizScore = score;
     _lastQuizTotal = total;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_lastQuizScoreKey, score);
-    await prefs.setInt(_lastQuizTotalKey, total);
+    try {
+      await LocalDb.instance.insertQuizResult(score, total);
+    } catch (_) {}
   }
 }

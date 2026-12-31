@@ -114,7 +114,7 @@ class EmergencyContactsScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Tap any card to open your phone dialer immediately.',
+                    'Available offline. Tap any card to open your phone dialer immediately.',
                     style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),

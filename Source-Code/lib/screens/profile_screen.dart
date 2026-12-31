@@ -10,34 +10,71 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _editName(BuildContext context, String currentName) async {
     final controller = TextEditingController(text: currentName);
+    final formKey = GlobalKey<FormState>();
+    bool isSaving = false;
+
     final updated = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit Name'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(
-            labelText: 'Your Name',
-            border: OutlineInputBorder(),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Edit Name'),
+          content: Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Your Name',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                final trimmed = value?.trim() ?? '';
+                if (trimmed.isEmpty) {
+                  return 'Name cannot be empty';
+                }
+                if (trimmed.length < 2) {
+                  return 'Enter at least 2 characters';
+                }
+                return null;
+              },
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: isSaving ? null : () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: isSaving
+                  ? null
+                  : () {
+                      if (!(formKey.currentState?.validate() ?? false)) return;
+                      setDialogState(() => isSaving = true);
+                      Navigator.of(dialogContext).pop(controller.text.trim());
+                    },
+              child: isSaving
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Save'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text),
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
     controller.dispose();
-    if (updated != null && updated.trim().isNotEmpty) {
-      await ProgressService.instance.setUserName(updated);
+    if (updated != null) {
+      try {
+        await ProgressService.instance.setUserName(updated);
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save name. Please try again.')),
+        );
+      }
     }
   }
 
@@ -167,6 +204,47 @@ class ProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
+                        isTamil ? 'தோற்றம் (Appearance)' : 'Appearance',
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          segments: const [
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.light,
+                              icon: Icon(Icons.light_mode_outlined),
+                              label: Text('Light'),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.dark,
+                              icon: Icon(Icons.dark_mode_outlined),
+                              label: Text('Dark'),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.system,
+                              icon: Icon(Icons.brightness_auto_outlined),
+                              label: Text('Auto'),
+                            ),
+                          ],
+                          selected: {ProgressService.instance.themeMode},
+                          onSelectionChanged: (sel) =>
+                              ProgressService.instance.setThemeMode(sel.first),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         isTamil ? 'மொழி (Language)' : 'Language',
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                       ),
@@ -210,18 +288,47 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Card(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: BorderSide(color: AppTheme.brandBlue.withValues(alpha: 0.3)),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.info_outline, color: AppTheme.brandBlue),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Educational reference only. Responda does not provide formal legal advice.',
-                          style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      Row(
+                        children: [
+                          const Icon(Icons.gavel_rounded, color: AppTheme.brandBlue, size: 20),
+                          const SizedBox(width: 8),
+                          Text(
+                            isTamil ? 'சட்ட அறிவிப்பு & அதிகாரப்பூர்வ ஆதாரங்கள்' : 'Legal Disclaimer & Official Sources',
+                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        isTamil
+                            ? 'இந்த செயலி பொது சட்ட விழிப்புணர்வுக்காக மட்டுமே வழங்கப்படுகிறது. இது முறையான சட்ட ஆலோசனை அல்ல. தனிப்பட்ட சட்ட விவகாரங்களுக்கு தகுதியான வழக்கறிஞரை அணுகவும்.'
+                            : 'Responda provides general legal awareness based on Indian road accident laws. It does not constitute formal legal advice. Consult a qualified advocate for case-specific guidance.',
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        isTamil ? 'அதிகாரப்பூர்வ அரசு ஆதாரங்கள்:' : 'Official Indian Government Sources:',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.brandBlue,
                         ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '• Motor Vehicles Act, 1988 & Amendment Act, 2019 (indiacode.nic.in)\n'
+                        '• MoRTH Good Samaritan Rules, 2020 (morth.nic.in)\n'
+                        '• Hit & Run Compensation Scheme, 2022 (morth.nic.in)\n'
+                        '• Bharatiya Nyaya Sanhita (BNS), 2023 (indiacode.nic.in)',
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ],
                   ),
