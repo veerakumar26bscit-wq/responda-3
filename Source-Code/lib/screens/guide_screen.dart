@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'witness_guide_screen.dart';
 
 class LegalModule {
   const LegalModule({
@@ -105,6 +106,27 @@ class GuideScreen extends StatelessWidget {
             style: theme.textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 18),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            color: AppTheme.brandBlue,
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              leading: const Icon(Icons.directions_run_rounded, color: Colors.white),
+              title: const Text(
+                'Witness Step-by-Step Guide',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+              ),
+              subtitle: const Text(
+                'Interactive checklist for bystanders at an accident scene',
+                style: TextStyle(color: Colors.white70),
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const WitnessGuideScreen()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
           ...modules.map(
             (module) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
