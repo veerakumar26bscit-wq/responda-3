@@ -10,15 +10,19 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 2300));
     await tester.pump();
-    expect(find.text('Calculate'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Guides'), findsOneWidget);
+    expect(find.text('Quiz'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 
   testWidgets('App shell renders navigation', (tester) async {
     await tester.pumpWidget(const RespondaApp(showSplash: false));
     expect(find.text('Responda'), findsOneWidget);
     expect(find.text('Quick Topics'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Guides'), findsOneWidget);
+    expect(find.text('Quiz'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 }
