@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/quiz_question.dart';
 import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
 
@@ -11,8 +12,8 @@ class QuizScreen extends StatefulWidget {
 }
 
 class _QuizScreenState extends State<QuizScreen> {
-  static const _questions = <_QuizQuestion>[
-    _QuizQuestion(
+  static const _questions = <QuizQuestion>[
+    QuizQuestion(
       question: 'Under Section 134A of the Motor Vehicles (Amendment) Act, 2019, what protection does a Good Samaritan receive?',
       options: [
         'Protection from civil and criminal liability when helping in good faith',
@@ -22,7 +23,7 @@ class _QuizScreenState extends State<QuizScreen> {
       correctIndex: 0,
       explanation: 'A Good Samaritan who voluntarily helps an accident victim in good faith is legally protected from liability and unnecessary detention.',
     ),
-    _QuizQuestion(
+    QuizQuestion(
       question: 'What is the very first priority immediately after a road accident?',
       options: [
         'Argue about who caused the accident',
@@ -32,7 +33,7 @@ class _QuizScreenState extends State<QuizScreen> {
       correctIndex: 1,
       explanation: 'Ensuring safety and arranging emergency medical help (112 / 108) always come first.',
     ),
-    _QuizQuestion(
+    QuizQuestion(
       question: 'Within how many hours must a driver report an accident causing injury to the nearest police station?',
       options: [
         '7 days',
@@ -42,7 +43,7 @@ class _QuizScreenState extends State<QuizScreen> {
       correctIndex: 2,
       explanation: 'Section 134 of the Motor Vehicles Act, 1988 requires reporting the accident to the nearest police station within 24 hours.',
     ),
-    _QuizQuestion(
+    QuizQuestion(
       question: 'Which tribunal handles compensation claims from victims of motor vehicle accidents in India?',
       options: [
         'Motor Accidents Claims Tribunal (MACT)',
@@ -52,7 +53,7 @@ class _QuizScreenState extends State<QuizScreen> {
       correctIndex: 0,
       explanation: 'Sections 165 and 166 of the Motor Vehicles Act, 1988 empower the MACT to adjudicate accident compensation claims.',
     ),
-    _QuizQuestion(
+    QuizQuestion(
       question: 'Which law covers fixed compensation for victims of hit-and-run accidents where the vehicle is unidentified?',
       options: [
         'Section 161 of the Motor Vehicles Act, 1988',
@@ -358,16 +359,4 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 }
 
-class _QuizQuestion {
-  const _QuizQuestion({
-    required this.question,
-    required this.options,
-    required this.correctIndex,
-    required this.explanation,
-  });
 
-  final String question;
-  final List<String> options;
-  final int correctIndex;
-  final String explanation;
-}
